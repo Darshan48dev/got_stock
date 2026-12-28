@@ -1,0 +1,31 @@
+test_angel_mock (test_system.Tests.test_angel_mock) ... ok
+test_depth_and_time (test_system.Tests.test_depth_and_time) ... ok
+test_lock_and_month_end (test_system.Tests.test_lock_and_month_end) ... ok
+test_midmonth_no_entries (test_system.Tests.test_midmonth_no_entries) ... ok
+test_open_no_duplicate (test_system.Tests.test_open_no_duplicate) ... ok
+test_stale_and_closed_and_missing (test_system.Tests.test_stale_and_closed_and_missing) ... ok
+test_state_roundtrip (test_system.Tests.test_state_roundtrip) ... ok
+test_unfilled_month_end_blocks_next_month (test_system.Tests.test_unfilled_month_end_blocks_next_month) ... ok
+test_calendar_status (test_dashboard.DashboardTests.test_calendar_status) ... ok
+test_candle_missing_and_invalid_symbol (test_dashboard.DashboardTests.test_candle_missing_and_invalid_symbol) ... ok
+test_closed_trade_pairing_and_profit (test_dashboard.DashboardTests.test_closed_trade_pairing_and_profit) ... ok
+test_empty_state_no_invented_values (test_dashboard.DashboardTests.test_empty_state_no_invented_values) ... ok
+test_engine_marks_unchanged_and_separate (test_dashboard.DashboardTests.test_engine_marks_unchanged_and_separate) ... ok
+test_history_and_model_metrics_provenance (test_dashboard.DashboardTests.test_history_and_model_metrics_provenance) ... ok
+test_monthly_pass_not_lock_flag_and_incomplete (test_dashboard.DashboardTests.test_monthly_pass_not_lock_flag_and_incomplete) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.008s
+
+OK
+
+Actual verification outside test fixtures:
+- Original ZIP SHA-256: 648b92b01dbcc4791f8b6ae61021ad222e7679fb03f81f4fcc83ce2238476fc3.
+- All 16 original file bytes match the original ZIP exactly.
+- Full original frozen snapshot import: 517 SHA-256 checks passed.
+- Existing models retrained twice, including via dashboard background browser control; SHA-256 exactly matched active artifact:
+  6c7cf1a21274390eaff8e800a9c5a818304f5b50eb7d7451c197821260dfb853
+- Recomputed the 24 December 2026 prior-session signal using the original 517-file downloaded rolling history. All stock and ETF rank entries, regime, raw closes, date and coverage matched the original bundled scan exactly.
+- Browser checks in Chromium: desktop, 390px mobile (no page-wide horizontal overflow), navigation, light/dark theme, rank search, sorting, pagination, portfolio and ETF filtering, CSV downloads, candlesticks using actual archived history, real frozen snapshot import via UI, original prepare command using cached original session, real model retraining as a background job with navigation still responsive, local credential form validation.
+- Separate test-only populated paper ledger: correct same original marked equity, distinct virtual accounts, date/side/status filtering, realized charts, CSV, CSRF protection. Synthetic fixture was removed and is not shipped.
+- No authenticated SmartAPI session or live paper execution verified. User account and a market session are required for that test. No real orders sent.

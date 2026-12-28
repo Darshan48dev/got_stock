@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="ui-token" content="__UI_TOKEN__"><title>MarketDesk · Angel One trading dashboard</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <a href="#overview" class="brand"><span class="brand-mark"><svg viewBox="0 0 30 30" fill="none"><path d="M5 22L12 14L17 18L25 7M19 7H25V13" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>MarketDesk</b><small>ANGEL ONE · NSE</small></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <nav id="nav">
+    <button data-page="overview" class="nav-item active"><span aria-hidden="true">▦</span>Overview</button>
+    <button data-page="predictions" class="nav-item"><span aria-hidden="true">⌁</span>Stock signals</button>
+    <button data-page="holdings" class="nav-item"><span aria-hidden="true">▣</span>Holdings</button>
+    <button data-page="history" class="nav-item"><span aria-hidden="true">≡</span>Trade history</button>
+    <button data-page="analytics" class="nav-item"><span aria-hidden="true">◫</span>Analytics</button>
+    <button data-page="models" class="nav-item"><span aria-hidden="true">◇</span>Model management</button>
+    <button data-page="system" class="nav-item"><span aria-hidden="true">⚙</span>System status</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="paper-label"><i></i> PAPER MODE</div><p>Two independent virtual portfolios. Real funds are never traded by this dashboard.</p><button id="theme" class="subtle">☀ &nbsp; Switch theme</button></div>
+</aside>
+<main>
+<header class="topbar"><div class="top-start"><button class="icon-button mobile-nav" id="menu" aria-label="Open navigation">☰</button><div><small class="eyebrow">NSE MARKET WORKSPACE</small><strong id="top-title">Overview</strong></div></div><div class="top-actions"><span id="market-pill" class="pill neutral"><i></i>Checking market</span><button id="refresh" class="subtle" title="Refresh data">↻ <span>Refresh</span></button><div class="avatar" title="Local paper workspace">S</div></div></header>
+<section class="content">
+<div id="toast" role="status" hidden></div>
+<div class="context-bar"><div class="account"><span class="eyebrow">VIEW PORTFOLIO</span><select id="portfolio" aria-label="Select virtual portfolio"><option value="stock_only">Stock-only strategy</option><option value="stock_etf">90% stocks / 10% ETF</option></select></div><div class="context-right"><span id="refresh-time" class="muted">Loading data…</span><span class="pill paper">PAPER ONLY</span></div></div>
+<div id="job-banner" class="job-banner" hidden></div>
+<section id="page-overview" class="page"></section>
+<section id="page-predictions" class="page" hidden></section>
+<section id="page-holdings" class="page" hidden></section>
+<section id="page-history" class="page" hidden></section>
+<section id="page-analytics" class="page" hidden></section>
+<section id="page-models" class="page" hidden></section>
+<section id="page-system" class="page" hidden></section>
+<footer>MarketDesk · Local dashboard · Paper execution only <span>Original core unchanged</span></footer>
+</section>
+</main></div>
+<dialog id="dialog"><form method="dialog" id="dialog-form"><div class="modal-head"><div><small class="eyebrow">SAFE LOCAL ACTION</small><h2 id="dialog-title"></h2></div><button value="cancel" class="icon-button" aria-label="Close">×</button></div><div id="dialog-content"></div><div class="modal-actions"><button value="cancel" class="subtle">Cancel</button><button id="confirm" value="default" class="primary">Confirm</button></div></form></dialog>
+<script src="/app.js" defer></script>
+</body></html>

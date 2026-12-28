@@ -1,0 +1,22 @@
+{
+  "original_zip_sha256": "648b92b01dbcc4791f8b6ae61021ad222e7679fb03f81f4fcc83ce2238476fc3",
+  "original_files_sha256": {
+    "Latest_Verified_Scan_2026-12-24.csv": "6847fc91758ba177778156e079496bf33e3c0ee810c2c09f69b7915c5c2657f3",
+    "Latest_Verified_Scan_2026-12-24.json": "5fbd17b2ad3b7c5adae71afe6b3ca989e96d57891e1f37ec8d82c752058f0ec6",
+    "README.md": "a049a0f2322e802bfb0f4dd99fabd28ebcefacc3bf4cb67f8d41217bf7119904",
+    "Trading_System.ipynb": "baa4ea190efee281ffc9b25b61a27c983fe9d64d0de5025338428cb18535419b",
+    "angel_feed.py": "6d62bdc87583b9d03b2c4346c4a7d0313583e7ac8ecec0b495298ea2e0370b9e",
+    "demo_signals.json": "3b4a8cbd29513249e66416be8e597896ba4782f722dcec09537e573d55d9a9d2",
+    "engine.py": "416aca1f6f13a49c589337fc298178cf5411baee33b020ca8e71f67a142dafa1",
+    "models.joblib": "6c7cf1a21274390eaff8e800a9c5a818304f5b50eb7d7451c197821260dfb853",
+    "requirements.txt": "8f6caa613515ffd6a3afed81fce3ffad83d14334b35bdd7e696439310c092641",
+    "sessions.csv": "748edd69d078fc096b11e09be74e265303b7783f5c2d704d57d5ad1de4c4e313",
+    "signals.py": "e3ed315a180a9fb4b5b4ddf635846b20ace69cfd87df9bf3bb544b320fcd4ee1",
+    "test_results.txt": "6f08e4f82de2aa7be1b645133dd011e0922957c04ebd3f4da8163a6c67dc3ca0",
+    "test_system.py": "ff17d41cf3f610a9bf4ef1ab8bf30893bec6d64d039465b7346a3840a281093d",
+    "trade.py": "fb768adb5c24a11ba99447ff850bc85de8b025b8c41fd5f6207f33d3b51abfb1",
+    "training_manifest.json": "72f7af2211567087ab27688d96332ebc9d67a7c5534b2720b68b84be3b679508",
+    "universe.py": "f8fa29fb1685a7db54b95729738ddd3c6c5092f7ab50342c8083b909caa15805"
+  },
+  "all_original_file_bytes_verified": true
+}

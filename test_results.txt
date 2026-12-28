@@ -1,0 +1,21 @@
+test_angel_mock (test_system.Tests.test_angel_mock) ... ok
+test_depth_and_time (test_system.Tests.test_depth_and_time) ... ok
+test_lock_and_month_end (test_system.Tests.test_lock_and_month_end) ... ok
+test_midmonth_no_entries (test_system.Tests.test_midmonth_no_entries) ... ok
+test_open_no_duplicate (test_system.Tests.test_open_no_duplicate) ... ok
+test_stale_and_closed_and_missing (test_system.Tests.test_stale_and_closed_and_missing) ... ok
+test_state_roundtrip (test_system.Tests.test_state_roundtrip) ... ok
+test_unfilled_month_end_blocks_next_month (test_system.Tests.test_unfilled_month_end_blocks_next_month) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.006s
+
+OK
+DEMO ONLY: historical candidate rankings, synthetic bid/ask prices, no Angel One connection.
+21 simulated opening buys across two separate ₹1,000,000 virtual portfolios
+Profit lock tested: 20 stock exits; ETF stays invested because ETF sleeve's own 10-exit rule is not met.
+stock_only     paper equity ₹1,042,365.14  month return (last mark) +4.24%  exits 10
+  stock cash ₹1,042,365.14  locked=True  holdings 
+stock_etf      paper equity ₹1,042,853.48  month return (last mark) +4.29%  exits 10
+  stock cash ₹938,378.91  locked=True  holdings 
+  etf   cash ₹40.08  locked=False  holdings MODEFENCE×958
