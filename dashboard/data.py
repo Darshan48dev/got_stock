@@ -27,6 +27,10 @@ def day_of(ts):
     try:return datetime.fromisoformat(ts).astimezone(IST).date().isoformat()
     except (TypeError,ValueError):return str(ts or '')[:10]
 def latest_signal():
+    research=UI/'research_signal.json'
+    r=read_json(research)
+    if isinstance(r,dict) and all(k in r for k in ('asof','stocks','etfs','raw_closes','regime')):
+        return r, 'Research ranking · model through '+str(r.get('model_cutoff','N/A')), r.get('generated_at') or stamp(research)
     paths=sorted((RUNTIME/'signals').glob('*.json'),reverse=True)
     paths += sorted(ROOT.glob('Latest_Verified_Scan_*.json'),reverse=True)
     for p in paths:
@@ -168,7 +172,7 @@ def make_snapshot(record=True):
         for category,items in [('stock',sig['stocks']),('etf',sig['etfs'])]:
             for i,symbol in enumerate(items,1):
                 live=q.get('quotes',{}).get(symbol,{})
-                srows.append({'symbol':symbol,'name':None,'category':category,'industry':INDUSTRIES.get(symbol),'rank':i,'asof':sig['asof'],'generated_at':generated,'reason':'Eligible ranked stock: '+sig['regime'] if category=='stock' else 'Eligible ETF: existing 3-session momentum, SMA50 and liquidity filters','previous_close':sig['raw_closes'].get(symbol),'market_price':live.get('ltp') if live.get('fresh') else None,'quote_time':live.get('trade_time'),'prediction_price':None,'confidence':None,'expected_profit':None,'entry_price':None,'target':None,'stop':None})
+                srows.append({'symbol':symbol,'name':None,'category':category,'industry':INDUSTRIES.get(symbol),'rank':i,'asof':sig['asof'],'generated_at':generated,'reason':'Eligible ranked stock: '+sig['regime'] if category=='stock' else 'Eligible ETF: existing 3-session momentum, SMA50 and liquidity filters','previous_close':sig['raw_closes'].get(symbol),'market_price':live.get('ltp') if live.get('fresh') and not sig.get('model_cutoff') else None,'quote_time':live.get('trade_time') if not sig.get('model_cutoff') else None,'prediction_price':None,'confidence':None,'expected_profit':None,'entry_price':None,'target':None,'stop':None})
     actions=[]
     try:
         ledger={str(r['paper_id']):r for r in (state or {}).get('trades',[])}
@@ -176,7 +180,7 @@ def make_snapshot(record=True):
             for row in csv.DictReader(f):
                 if row.get('paper_id') in ledger:actions.append(ledger[row['paper_id']])
     except (OSError,KeyError):pass
-    return {'writer_locked':external_bot_running(),'actions':actions,'market':market_status(),'asof':now_ist().isoformat(),'state_time':source_time,'state_exists':bool(state),'portfolios':portfolios,'signal':{'source':source,'date':sig['asof'] if sig else None,'regime':sig['regime'] if sig else None,'coverage':sig.get('coverage') if sig else None,'generated_at':generated,'rows':srows},'quotes':q,'events':(state or {}).get('events',[])[-150:],'flags':{k:(state or {}).get(k) for k in ('month','blocked_month','month_incomplete','last_processed_session')},'model':model_info()}
+    return {'writer_locked':external_bot_running(),'actions':actions,'market':market_status(),'asof':now_ist().isoformat(),'state_time':source_time,'state_exists':bool(state),'portfolios':portfolios,'signal':{'source':source,'date':sig['asof'] if sig else None,'regime':sig['regime'] if sig else None,'coverage':sig.get('coverage') if sig else None,'generated_at':generated,'rows':srows},'quotes':q,'events':(state or {}).get('events',[])[-150:],'flags':{k:(state or {}).get(k) for k in ('month','blocked_month','month_incomplete','last_processed_session')},'model':model_info(),'replay':read_json(UI/'replay_result.json'),'research_signal':bool(sig and sig.get('model_cutoff'))}
 
 def model_info():
     meta=read_json(UI/'training_status.json',{}) or {}
@@ -188,18 +192,35 @@ def model_info():
     performance=None
     if m:
         a,b,c,d,e,f=map(int,m.groups());performance=[{'label':'Stock only · original audit','value':a,'total':b},{'label':'90/10 · original audit','value':c,'total':d},{'label':'Stock only · fresh rerun','value':e,'total':f},{'label':'90/10 · fresh rerun','value':e,'total':f}]
-    return {'names':[{'name':'Industry-relative strength','type':'HistGradientBoostingRegressor','role':'Bull regime'},{'name':'Top-quartile probability','type':'HistGradientBoostingClassifier','role':'Bear regime'}],'training_window':'2016–2024 (original code)','accuracy':None,'confidence':None,'model_sha256':manifest.get('model_sha256'),'snapshot_ready':(archive/'verified.json').exists(),'training':meta,'historical_note':paragraph,'performance':performance}
+    dated=[]
+    for p in sorted((UI/'dated_models').glob('*.json'),reverse=True):
+        try:
+            cutoff=date.fromisoformat(p.stem).isoformat()
+        except ValueError:continue
+        m=read_json(p)
+        if isinstance(m,dict) and p.with_suffix('.joblib').exists():
+            dated.append({'cutoff':cutoff,'finished_at':m.get('finished_at'),'source':m.get('source'),'latest_label_date':m.get('latest_label_date') or m.get('training_latest_label')})
+    return {'dated_models':dated,'names':[{'name':'Industry-relative strength','type':'HistGradientBoostingRegressor','role':'Bull regime'},{'name':'Top-quartile probability','type':'HistGradientBoostingClassifier','role':'Bear regime'}],'training_window':'2016–2024 (original code)','accuracy':None,'confidence':None,'model_sha256':manifest.get('model_sha256'),'snapshot_ready':(archive/'verified.json').exists(),'training':meta,'historical_note':paragraph,'performance':performance}
 
 def candles(symbol):
     if symbol not in SYMS and symbol!='^NSEI':raise ValueError('Select an existing NSE symbol.')
-    p=RUNTIME/'history'/(symbol+'.json')
-    if not p.exists():p=UI/'training_input'/'history'/(symbol+'.json')
+    research=read_json(UI/'research_signal.json',{}) or {}
+    cutoff=research.get('asof')
+    # A research chart must not show later sessions than the selected ranking.
+    # Prefer verified full data, then the optional verified snapshot; regular
+    # live-paper charts retain the original runtime history priority.
+    full=[marker.parent/(symbol+'.json') for marker in sorted((UI/'history_full').glob('*/_verified.json'),reverse=True)]
+    snapshot=UI/'training_input'/'history'/(symbol+'.json')
+    runtime=RUNTIME/'history'/(symbol+'.json')
+    candidates=full+[snapshot,runtime] if cutoff else [runtime]+full+[snapshot]
+    p=next((candidate for candidate in candidates if candidate.is_file()),runtime)
     d=read_json(p)
     if not d:return {'rows':[],'source':None,'note':'No daily OHLC file for this symbol. Run Prediction to download using existing history source, or import the training snapshot.'}
     try:
         raw=d['indicators']['quote'][0];rows=[]
         for i,ts in enumerate(d['timestamp']):
             vals=[raw[k][i] for k in ('open','high','low','close')]
-            if all(is_number(v) and v>0 for v in vals):rows.append({'date':datetime.fromtimestamp(ts,IST).date().isoformat(),'open':vals[0],'high':vals[1],'low':vals[2],'close':vals[3]})
+            date_str=datetime.fromtimestamp(ts,IST).date().isoformat()
+            if (not cutoff or date_str<=cutoff) and all(is_number(v) and v>0 for v in vals):rows.append({'date':date_str,'open':vals[0],'high':vals[1],'low':vals[2],'close':vals[3]})
         return {'rows':rows[-120:],'source':'Existing Yahoo daily raw OHLC (not adjusted; aligns with paper fill prices)','note':None}
     except (IndexError,TypeError,KeyError,ValueError):return {'rows':[],'source':None,'note':'History is missing valid OHLC fields.'}

@@ -1,31 +1,55 @@
-test_angel_mock (test_system.Tests.test_angel_mock) ... ok
-test_depth_and_time (test_system.Tests.test_depth_and_time) ... ok
-test_lock_and_month_end (test_system.Tests.test_lock_and_month_end) ... ok
-test_midmonth_no_entries (test_system.Tests.test_midmonth_no_entries) ... ok
-test_open_no_duplicate (test_system.Tests.test_open_no_duplicate) ... ok
-test_stale_and_closed_and_missing (test_system.Tests.test_stale_and_closed_and_missing) ... ok
-test_state_roundtrip (test_system.Tests.test_state_roundtrip) ... ok
-test_unfilled_month_end_blocks_next_month (test_system.Tests.test_unfilled_month_end_blocks_next_month) ... ok
-test_calendar_status (test_dashboard.DashboardTests.test_calendar_status) ... ok
-test_candle_missing_and_invalid_symbol (test_dashboard.DashboardTests.test_candle_missing_and_invalid_symbol) ... ok
-test_closed_trade_pairing_and_profit (test_dashboard.DashboardTests.test_closed_trade_pairing_and_profit) ... ok
-test_empty_state_no_invented_values (test_dashboard.DashboardTests.test_empty_state_no_invented_values) ... ok
-test_engine_marks_unchanged_and_separate (test_dashboard.DashboardTests.test_engine_marks_unchanged_and_separate) ... ok
-test_history_and_model_metrics_provenance (test_dashboard.DashboardTests.test_history_and_model_metrics_provenance) ... ok
-test_monthly_pass_not_lock_flag_and_incomplete (test_dashboard.DashboardTests.test_monthly_pass_not_lock_flag_and_incomplete) ... ok
+MARKETDESK V2 VERIFICATION — 29 DECEMBER 2026
 
-----------------------------------------------------------------------
-Ran 15 tests in 0.008s
-
-OK
-
-Actual verification outside test fixtures:
-- Original ZIP SHA-256: 648b92b01dbcc4791f8b6ae61021ad222e7679fb03f81f4fcc83ce2238476fc3.
-- All 16 original file bytes match the original ZIP exactly.
-- Full original frozen snapshot import: 517 SHA-256 checks passed.
-- Existing models retrained twice, including via dashboard background browser control; SHA-256 exactly matched active artifact:
+Original core integrity
+- All 16 original Angel One project files byte-identical to original archive.
+- Original models.joblib SHA-256:
   6c7cf1a21274390eaff8e800a9c5a818304f5b50eb7d7451c197821260dfb853
-- Recomputed the 24 December 2026 prior-session signal using the original 517-file downloaded rolling history. All stock and ETF rank entries, regime, raw closes, date and coverage matched the original bundled scan exactly.
-- Browser checks in Chromium: desktop, 390px mobile (no page-wide horizontal overflow), navigation, light/dark theme, rank search, sorting, pagination, portfolio and ETF filtering, CSV downloads, candlesticks using actual archived history, real frozen snapshot import via UI, original prepare command using cached original session, real model retraining as a background job with navigation still responsive, local credential form validation.
-- Separate test-only populated paper ledger: correct same original marked equity, distinct virtual accounts, date/side/status filtering, realized charts, CSV, CSRF protection. Synthetic fixture was removed and is not shipped.
-- No authenticated SmartAPI session or live paper execution verified. User account and a market session are required for that test. No real orders sent.
+- Existing strategy, portfolio allocation, risk thresholds, calendar, fees,
+  live paper CLI and model artifacts were not changed.
+- 32 automated tests passed (original 8, dashboard v1 7,
+  v2 integration 5, dated history 5, historical replay 7).
+- All new synthetic fixtures are test-only, not live or research financial data.
+
+Actual dated training verification (real historical snapshot)
+- 2024-12-31 selected cutoff reproduced original frozen model byte-for-byte;
+  421,068 eligible training examples, last matured label 2024-12-30.
+- Selected Sunday 2023-06-18 resolved to Friday 2023-06-16; latest matured
+  label 2023-06-15; 337,426 examples; separately saved model.
+- Actual browser-based training of the Sunday cutoff completed successfully,
+  while dashboard navigation stayed responsive. New model appeared in selector.
+- Future model/date combination rejected. Historical research candles do not
+  show sessions beyond the research date.
+
+Actual historical trade replay & prediction
+- Original causal ranker results (full ranked list, raw close, coverage,
+  regime) matched accelerated replay scores exactly on 2026-10-30 and
+  2026-11-13 with the same real data and model.
+- End-to-end historical test 2026-11-02 through 2026-11-30, real verified
+  reconstructed snapshot, model trained through 2026-10-30, latest matured
+  label 2026-10-30, 529,958 examples.
+- 19/19 sessions processed; 21 selected-day historical buy entries across the
+  two separate portfolios, all later closed; 44 simulated ledger actions.
+  This is one hypothetical historical replay, not a return assurance.
+- Browser verified actual replay table and selected portfolio, CSV export,
+  date/model selection and actual 2026-11-13 dated prediction via background
+  worker: model cutoff 2026-10-30, 186 eligible stock/ETF rankings.
+- Tested desktop 1360px and 390px mobile; no horizontal body overflow and no
+  JavaScript page errors. Training, testing and prediction dialogs opened.
+
+Limits
+- Broker is optional for predictions, training and historical testing.
+- Historical execution uses daily open/close as proxy with modeled no spread
+  and sufficient depth; exact execution timestamps and intraday paths unknown.
+- Retrospective data and current universe have survivorship/revision caveats.
+- No authenticated Angel One session or real trade was tested or made.
+- The original strategy has not met the strict 3% every month requirement.
+
+Fresh broker-free data verification (no ZIP, no Angel One)
+- All 517 Yahoo Finance history files downloaded successfully, verified with
+  SHA-256 manifest, actual latest session 2026-12-29.
+- Trained model through 2024-12-31 from that fresh cached data, 489 stocks,
+  2,459 Nifty sessions, 421,068 training samples, last matured label 2024-12-30.
+- New artifact SHA-256:
+  9880bd116d5548442fdb105f044bdcc1a7d636ba0790a6fdde8ff9eececf3303
+  Fresh vendor history differs from the frozen snapshot; a different model
+  checksum is expected. Original supplied model remains untouched.

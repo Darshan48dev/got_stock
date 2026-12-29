@@ -2,7 +2,7 @@
 Credential UI and quote telemetry are the only instrumentation.
 """
 import builtins, hashlib, json, os, sys, signal
-from datetime import datetime
+from datetime import datetime, date
 from pathlib import Path
 from dashboard.data import ROOT, UI, atomic, now_ist
 
@@ -10,25 +10,46 @@ def main():
     request=json.loads(sys.stdin.readline())
     kind=request['kind']
     if kind=='prediction':
+        from dashboard.data import read_json
         import trade
-        sys.argv=['trade.py','prepare']+(['--asof',request['asof']] if request.get('asof') else []);trade.main();return
+        model=request.get('model','original')
+        asof=request.get('asof')
+        if model=='original' and not asof:
+            sys.argv=['trade.py','prepare'];trade.main()
+            (UI/'research_signal.json').unlink(missing_ok=True)
+            return
+        from dashboard.history import ensure_history
+        from signals import signals
+        requested=asof or now_ist().date().isoformat()
+        trained_through='2024-12-31' if model=='original' else model
+        if requested<trained_through:raise ValueError('Selected model was trained after the requested date. Train an earlier dated model first.')
+        cache,actual,source=ensure_history(ROOT,requested)
+        if actual<trained_through:raise ValueError('Completed data precedes the selected model cutoff. Train an earlier model.')
+        if model=='original':
+            path=ROOT/'models.joblib'
+            meta=read_json(ROOT/'training_manifest.json') or {}
+            expected=meta.get('model_sha256')
+        else:
+            meta=read_json(UI/'dated_models'/(model+'.json')) or {}
+            path=UI/'dated_models'/(model+'.joblib')
+            expected=meta.get('sha256')
+        if not expected or hashlib.sha256(path.read_bytes()).hexdigest()!=expected:raise RuntimeError('Model checksum mismatch; retrain or restore the supplied model.')
+        print('Ranking stocks and ETFs using original prediction functions.',flush=True)
+        result=signals(cache,path,actual)
+        result.update(source=source,model_cutoff=trained_through,requested_asof=requested,generated_at=now_ist().isoformat())
+        atomic(UI/'research_signal.json',result)
+        print('Research ranking saved:',actual,'model trained through',trained_through,flush=True)
+        return
     if kind=='training':
-        from signals import train
-        from dashboard.data import SYMS,read_json
-        archive=UI/'training_input';manifest=read_json(ROOT/'training_manifest.json')
-        for name,want in manifest['files'].items():
-            p=archive/'history'/name
-            if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=want:
-                raise RuntimeError("Training input integrity check failed; reimport the original snapshot.")
-        if hashlib.sha256((ROOT/'models.joblib').read_bytes()).hexdigest()!=manifest['model_sha256']:
-            raise RuntimeError("Supplied model checksum mismatch.")
-        print("Verified original frozen training inputs. Fitting original models (progress percentage not exposed).",flush=True)
-        path=UI/'retrained.joblib';tmp=UI/'retrained.tmp.joblib'
-        train(archive/'history',tmp)
-        tmp.replace(path)
-        digest=hashlib.sha256(path.read_bytes()).hexdigest()
-        atomic(UI/'training_status.json',{'finished_at':now_ist().isoformat(),'artifact':'dashboard_data/retrained.joblib','sha256':digest,'identical_to_original':digest==manifest['model_sha256'],'status':'Complete','active_model':'Original frozen models.joblib; retrained artifact is separate'})
-        print("Training complete. Original model unchanged; retrained artifact saved separately.",flush=True)
+        from dashboard.history import train_asof
+        metadata=train_asof(ROOT,request['cutoff'])
+        atomic(UI/'training_status.json',metadata)
+        print('Training complete. New dated model saved separately; live paper bot model unchanged.',flush=True)
+        return
+    if kind=='replay':
+        from dashboard.replay import run
+        run(ROOT,request['start_date'],request['end_date'],request['capital'])
+        print('Historical replay complete. No live paper account or broker orders were changed.',flush=True)
         return
     if kind not in ('quotes','bot'):raise RuntimeError('Unknown operation.')
     import angel_feed, trade

@@ -1,6 +1,7 @@
 """One explicit background job at a time keeps core caches and state consistent."""
 import ipaddress, json, math, os, subprocess, sys, threading, time, signal, hashlib, zipfile, shutil
 from pathlib import Path
+from datetime import date
 from dashboard.data import ROOT, RUNTIME, UI, SYMS, read_json, atomic, now_ist, market_status
 
 class Manager:
@@ -22,16 +23,35 @@ class Manager:
             m=re.search(r'history: (\d+)/517',line)
             if m:self.job['progress']={'label':'Downloading existing universe','done':int(m[1]),'total':517}
             elif 'Fitting original models' in line:self.job['progress']={'label':'Fitting existing models','done':None,'total':None}
+            else:
+                m=re.search(r'Replay: (\d+)/(\d+) sessions completed',line)
+                if m:self.job['progress']={'label':'Replaying historical sessions','done':int(m[1]),'total':int(m[2])}
+                elif 'preparing original daily features' in line:self.job['progress']={'label':'Calculating original historical features','done':None,'total':None}
+
     def start(self,kind,body):
         with self.lock:
             if self.busy():raise RuntimeError('Another task is running. Stop it or wait for it to finish.')
             req={'kind':kind}
             if kind=='training':
-                if not (UI/'training_input'/'verified.json').exists():raise RuntimeError('Import the original frozen training ZIP first.')
+                req['cutoff']=date.fromisoformat(str(body.get('cutoff') or now_ist().date())).isoformat()
+                if date.fromisoformat(req['cutoff'])>now_ist().date():raise ValueError('Training date cannot be in the future.')
             elif kind=='prediction':
                 if body.get('asof'):
-                    from datetime import date
                     req['asof']=date.fromisoformat(str(body['asof'])).isoformat()
+                    if date.fromisoformat(req['asof'])>now_ist().date():raise ValueError('Prediction date cannot be in the future.')
+                model=str(body.get('model') or 'original')
+                if model!='original':
+                    model=date.fromisoformat(model).isoformat()
+                    if not (UI/'dated_models'/(model+'.json')).is_file() or not (UI/'dated_models'/(model+'.joblib')).is_file():
+                        raise ValueError('Train the selected dated model first.')
+                req['model']=model
+            elif kind=='replay':
+                start=date.fromisoformat(str(body.get('start_date','')))
+                end=date.fromisoformat(str(body.get('end_date') or now_ist().date()))
+                if start>end or end>now_ist().date():raise ValueError('Choose a historical date range ending on or before today.')
+                capital=float(body.get('capital'))
+                if not math.isfinite(capital) or capital<=0:raise ValueError('Enter positive virtual capital.')
+                req.update(start_date=start.isoformat(),end_date=end.isoformat(),capital=capital)
             elif kind in ('quotes','bot'):
                 auth=body.get('auth',{})
                 allowed=('api_key','public_ip','jwt','client_code','pin','totp','local_ip')
