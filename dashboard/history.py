@@ -97,6 +97,19 @@ def _calendar(root: Path, cache: Path, requested: date) -> tuple[str, str]:
     return actual.isoformat(), last.isoformat()
 
 
+def _covers_requested(root: Path, horizon: str, requested: date) -> bool:
+    if _date(horizon)>=requested:
+        return True
+    try:
+        with (root/'sessions.csv').open() as handle:
+            known=sorted(_date(row['date']) for row in csv.DictReader(handle) if row['regular_session']=='1')
+        if known and known[0]<=requested<=known[-1]:
+            return max(d for d in known if d<=requested)<=_date(horizon)
+    except (OSError,ValueError,KeyError):
+        pass
+    return False
+
+
 def _check_hashes(cache: Path, wanted: dict) -> None:
     if set(wanted) != set(SYMBOL_FILES):
         raise RuntimeError("Historical manifest does not match the existing stock/ETF universe.")
@@ -112,7 +125,7 @@ def _snapshot(root: Path, requested: date):
         return None
     try:
         actual, last = _calendar(root, cache, requested)
-        if requested.isoformat() > last:
+        if not _covers_requested(root,last,requested):
             return None
         manifest = json.loads((root/'training_manifest.json').read_text())
         _check_hashes(cache, manifest['files'])
@@ -159,6 +172,7 @@ def ensure_history(root: Path, through: str) -> tuple[Path,str,str]:
     requested = _validate_request(through)
     snap = _snapshot(root, requested)
     if snap:
+        print('Reusing verified imported historical data; no download needed.',flush=True)
         return snap
     base = root/'dashboard_data'/'history_full'
     base.mkdir(parents=True, exist_ok=True)
@@ -169,12 +183,13 @@ def ensure_history(root: Path, through: str) -> tuple[Path,str,str]:
         try:
             meta = json.loads((cache/'_verified.json').read_text())
             horizon = meta['download_through']
-            if _date(horizon) < requested or _date(horizon) > _latest_allowed():
+            if not _covers_requested(root,horizon,requested) or _date(horizon) > _latest_allowed():
                 continue
             _check_hashes(cache, meta['files'])
             actual, last = _calendar(root, cache, requested)
             if last != meta['available_through'] or last > horizon:
                 continue
+            print(f"Reusing {len(SYMBOL_FILES)} verified cached histories through {last}; no download needed.",flush=True)
             return cache, actual, "Cached Yahoo Finance daily history (full universe; retrospective)"
         except (OSError, ValueError, KeyError, RuntimeError, TypeError):
             continue

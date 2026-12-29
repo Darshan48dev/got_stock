@@ -9,12 +9,19 @@ from dashboard.data import ROOT, UI, atomic, now_ist
 def main():
     request=json.loads(sys.stdin.readline())
     kind=request['kind']
+    if kind=='history':
+        from dashboard.history import ensure_history
+        cache, actual, source=ensure_history(ROOT,request['through'])
+        print('Verified 517 historical data files through',actual,flush=True)
+        print('Saved in',str(cache.relative_to(ROOT)),flush=True)
+        print('Source:',source,flush=True)
+        return
     if kind=='prediction':
         from dashboard.data import read_json
         import trade
         model=request.get('model','original')
         asof=request.get('asof')
-        if model=='original' and not asof:
+        if model=='original' and not asof and request.get('mode','legacy')!='research':
             sys.argv=['trade.py','prepare'];trade.main()
             (UI/'research_signal.json').unlink(missing_ok=True)
             return

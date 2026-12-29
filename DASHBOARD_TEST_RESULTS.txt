@@ -53,3 +53,33 @@ Fresh broker-free data verification (no ZIP, no Angel One)
   9880bd116d5548442fdb105f044bdcc1a7d636ba0790a6fdde8ff9eececf3303
   Fresh vendor history differs from the frozen snapshot; a different model
   checksum is expected. Original supplied model remains untouched.
+
+V2.1 PERSISTENCE / COMPLETE WORKFLOW RE-VERIFICATION
+- 36 automated tests passed (original 8, dashboard 7, V2 integration 5,
+  history 5, replay 7, storage/validation 4). All original 16 files remain
+  byte-identical and the original active model SHA-256 remains unchanged.
+- Used an isolated full-cache fixture populated from the 517 genuine,
+  checksum-verified reconstructed Yahoo daily history files through
+  2026-11-30 (122,911,374 bytes). No synthetic market prices were used.
+- In the actual browser UI, Saved Market Data displayed the 517 files and
+  storage size, Download / verify rechecked and reused them without network.
+- Training 2024-12-31 through the UI reused the same full cache and
+  reproduced the frozen original model SHA-256 exactly; the dated model was
+  saved independently.
+- Research prediction through 2026-11-13 reused those same files and
+  returned 186 eligible rankings using the date-trained model.
+- Historical test through the actual browser UI (2026-11-02 to 2026-11-30)
+  completed 19 sessions, 21 selected-day purchases across the two separate
+  virtual portfolios, and 44 historical simulated trade actions. No live
+  paper account state was generated or changed.
+- Invalid Sunday date (2026-11-08) generated a visible background failure;
+  previous completed result remained intact.
+- Browser desktop and 390px mobile checks: no JavaScript errors or
+  horizontal body overflow.
+- Stopped the server, restarted it, and verified all 517 original data-file
+  hashes, dated model metadata, research prediction and replay persisted.
+- Original real no-ZIP Yahoo download test in V2 had completed 517/517;
+  this V2.1 repeated-workflow test deliberately used stored data to verify
+  that a new download was unnecessary.
+- Real Angel One authenticated quotes, real execution, and the user's
+  exact local Mac installation remain unverified.

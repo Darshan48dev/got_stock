@@ -14,4 +14,4 @@ if ! .venv/bin/python -c 'import numpy,pandas,sklearn,joblib' >/dev/null 2>&1; t
   .venv/bin/python -m pip install -r requirements.txt || { echo "Dependency setup failed. Check your connection and retry."; read -r -p "Press Enter to close."; exit 1; }
 fi
 echo "Opening MarketDesk in your browser. Keep this window open. Ctrl+C stops the dashboard and its background task."
-exec .venv/bin/python -m dashboard.server
+exec .venv/bin/python -m dashboard.server "$@"

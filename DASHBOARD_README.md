@@ -1,10 +1,10 @@
-# MarketDesk v2: broker-free research, dated training and historical replay
+# MarketDesk v2.1: broker-free research, dated training and historical replay
 
 This is a local extension of the original Angel One Two Pattern Trading System. All 16 original files, including the models, parameters, features, predictions, paper execution engine and fees, are byte-for-byte unchanged (see CORE_INTEGRITY.json). A separate date-limited trainer, historical daily-price adapter and replay view have been added. No real orders are supported.
 
 ## 1. Start on macOS
 
-1. Extract the MarketDesk v2 ZIP. If you already use v1, back up your entire old project first. Copy the new dashboard folder, tests, this documentation, Launch_Dashboard.command and .gitignore into your existing angel_trading_system folder if you want to preserve existing runtime/ and dashboard_data/. They are not included in this ZIP.
+1. Extract the MarketDesk v2.1 ZIP. If you already use an older version, back up your entire old project first. Copy the new dashboard folder, tests, this documentation, Launch_Dashboard.command and .gitignore into your existing angel_trading_system folder if you want to preserve existing runtime/ and dashboard_data/. They are not included in this ZIP.
 2. Install Python 3.12 from https://www.python.org/downloads/ if needed.
 3. Double-click Launch_Dashboard.command. First launch creates a virtual environment and installs the original pinned requirements. It opens http://127.0.0.1:8765; keep the launcher open. If macOS blocks the command, use Terminal in the project folder:
 
@@ -23,9 +23,23 @@ This is a local extension of the original Angel One Two Pattern Trading System. 
 
    To change ports: `python -m dashboard.server --port 8766`. No new frontend package, Node.js, Streamlit or Flask is needed. The server binds to localhost only; never expose the dashboard or credentials to the Internet.
 
+## Saved data and updating without losing it
+
+Go to **Saved market data → Download / verify data**. This saves actual historical histories and shows file count, storage size, ready/partial status, last completed session, and the actual folder path. The background job does not train or place orders. A completed cache is checked and reused rather than downloaded again if it covers your requested date. If there are newer regular NSE sessions, a new full snapshot may be needed (do not splice mismatched adjusted OHLC data); no older cache is automatically erased.
+
+Files are local to your Mac:
+- `dashboard_data/history_full/YYYY-MM-DD/*.json`: full 517 instrument daily histories; `_verified.json` is the SHA-256 manifest.
+- `dashboard_data/dated_models/`: saved date-specific models and metadata.
+- `dashboard_data/research_signal.json`, `replay_result.json`: most recent research results.
+- `runtime/history/`: the original rolling history only for live paper preparation.
+
+To upgrade, **stop the old dashboard**, then copy the new ZIP's `dashboard/` folder and `Launch_Dashboard.command` into the old project folder (replace the dashboard source, not the whole project). Keep `dashboard_data/`, `runtime/`, and `.venv/` intact. The sidebar should say NSE · V2.1. If the old server is still occupying port 8765, close it, or run `bash Launch_Dashboard.command --port 8766`.
+
+If a background action fails, the top banner shows the failure and links to System status logs. Partial data stays on disk; retry the same date rather than deleting the project. For the first run, provider access and network speed may vary.
+
 ## 2. Research without Angel One
 
-- **Run prediction:** use the original included model to rank candidates for the latest completed session. No login is needed. An optional historical date and a model from the dated-training list allow separate research rankings. The model cannot be trained after the historical prediction date. Results show the actual historical close, stock/ETF ranking, market regime and coverage. This is not an unconditional BUY recommendation.
+- **Run prediction:** use the original included model to rank candidates for the latest completed session. No login is needed. Research prediction always uses the full saved history cache. An optional historical date and a model from the dated-training list allow separate research rankings. The model cannot be trained after the historical prediction date. Results show the actual historical close, stock/ETF ranking, market regime and coverage. This is not an unconditional BUY recommendation.
 - **Model management:** choose a cutoff in the dialog and press Download & train. No ZIP is required. Both original estimators are fitted in a background subprocess; the interface stays usable.
 - **Historical testing:** choose a past trading session, a follow-through end date and virtual capital. Review simulated buys/sells on that session, subsequent exits of those buys, open positions, full timeline and net P&L; no Angel One credentials. Choose a portfolio in the top bar; accounts remain independent. The historical account never alters the original live paper ledger.
 - **Angel One is optional.** It is required only for the unchanged live bid/ask quote check and live paper bot. Offline/no-login research uses actual completed daily NSE price data, not real-time quotes or live order book. It cannot place real securities orders or drive the original live paper bot without its required live feed. Internet is needed on the first historical download; complete verified caches can be reused later. No dummy financial data is served.
@@ -54,7 +68,7 @@ The test uses historical raw daily OPEN and CLOSE as execution proxies, not hist
 
 ## 5. Original live paper system (optional)
 
-For the original live paper bot, run latest prediction with the original model and no historical date, then during the scheduled 09:15–15:15 IST window click System status → Start paper trading. Enter virtual capital and your own current SmartAPI key/public IP plus a current JWT OR client code/PIN/current 6-digit TOTP. Enter only into your local dashboard, never into a chat. Credential strings remain in the child process and are not stored. Check your broker's app/IP requirements. The original client is read-only and has no actual order-placement endpoint. The engine starts a new paper account on the first full month, and the original saved capital must match on restart. The market status is a bundled calendar estimate, not exchange-confirmed. Stop task interrupts normally. Do not run dashboard and CLI writers at the same time. See the original README.md for unchanged strategy and quote rules.
+For the original live paper bot, go to System status → Prepare live paper signal (original model and original rolling data), then during the scheduled 09:15–15:15 IST window click System status → Start paper trading. Enter virtual capital and your own current SmartAPI key/public IP plus a current JWT OR client code/PIN/current 6-digit TOTP. Enter only into your local dashboard, never into a chat. Credential strings remain in the child process and are not stored. Check your broker's app/IP requirements. The original client is read-only and has no actual order-placement endpoint. The engine starts a new paper account on the first full month, and the original saved capital must match on restart. The market status is a bundled calendar estimate, not exchange-confirmed. Stop task interrupts normally. Do not run dashboard and CLI writers at the same time. See the original README.md for unchanged strategy and quote rules.
 
 ## 6. Folder structure
 
@@ -69,10 +83,11 @@ angel_trading_system/
   CORE_INTEGRITY.json                                  # original hashes
   Launch_Dashboard.command, DASHBOARD_README.md
   DASHBOARD_TEST_RESULTS.txt, test_dashboard.py
-  test_dashboard_v2.py, test_history.py, test_replay.py
+  test_dashboard_v2.py, test_history.py, test_replay.py, test_storage.py
   dashboard/
     __init__.py, server.py, data.py, jobs.py, worker.py
     history.py                                          # Yahoo download and cutoff training
+    storage.py                                          # persisted data inventory
     replay.py                                           # historical simulation adapter
     static/index.html, styles.css, app.js
   runtime/                                               # generated by original live paper system
@@ -86,7 +101,7 @@ angel_trading_system/
 ## 7. Verify and troubleshoot
 
 ```bash
-python -m unittest -v test_system test_dashboard test_dashboard_v2 test_history test_replay
+python -m unittest -v test_system test_dashboard test_dashboard_v2 test_history test_replay test_storage
 ```
 
 See DASHBOARD_TEST_RESULTS.txt for actual verification and limits; training and prediction may take minutes, as may the first data download. System status shows background logs and errors; no account data is displayed as real trading activity unless original live paper execution actually recorded it. The old notebook and CLI remain compatible.

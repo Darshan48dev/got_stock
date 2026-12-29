@@ -32,7 +32,10 @@ class Manager:
         with self.lock:
             if self.busy():raise RuntimeError('Another task is running. Stop it or wait for it to finish.')
             req={'kind':kind}
-            if kind=='training':
+            if kind=='history':
+                req['through']=date.fromisoformat(str(body.get('through') or now_ist().date())).isoformat()
+                if date.fromisoformat(req['through'])>now_ist().date():raise ValueError('History date cannot be in the future.')
+            elif kind=='training':
                 req['cutoff']=date.fromisoformat(str(body.get('cutoff') or now_ist().date())).isoformat()
                 if date.fromisoformat(req['cutoff'])>now_ist().date():raise ValueError('Training date cannot be in the future.')
             elif kind=='prediction':
@@ -45,6 +48,10 @@ class Manager:
                     if not (UI/'dated_models'/(model+'.json')).is_file() or not (UI/'dated_models'/(model+'.joblib')).is_file():
                         raise ValueError('Train the selected dated model first.')
                 req['model']=model
+                mode=body.get('mode','legacy')
+                if mode not in ('legacy','research','live'):raise ValueError('Unknown prediction mode.')
+                if mode=='live' and (model!='original' or req.get('asof')):raise ValueError('Live paper preparation requires the original model and latest session.')
+                req['mode']=mode
             elif kind=='replay':
                 start=date.fromisoformat(str(body.get('start_date','')))
                 end=date.fromisoformat(str(body.get('end_date') or now_ist().date()))

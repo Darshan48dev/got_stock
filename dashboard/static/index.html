@@ -4,7 +4,7 @@
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
-  <a href="#overview" class="brand"><span class="brand-mark"><svg viewBox="0 0 30 30" fill="none"><path d="M5 22L12 14L17 18L25 7M19 7H25V13" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>MarketDesk</b><small>NSE · RESEARCH</small></span></a>
+  <a href="#overview" class="brand"><span class="brand-mark"><svg viewBox="0 0 30 30" fill="none"><path d="M5 22L12 14L17 18L25 7M19 7H25V13" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>MarketDesk</b><small>NSE · V2.1</small></span></a>
   <div class="nav-label">WORKSPACE</div>
   <nav id="nav">
     <button data-page="overview" class="nav-item active"><span aria-hidden="true">▦</span>Overview</button>
@@ -13,6 +13,7 @@
     <button data-page="history" class="nav-item"><span aria-hidden="true">≡</span>Trade history</button>
     <button data-page="analytics" class="nav-item"><span aria-hidden="true">◫</span>Analytics</button>
     <button data-page="replay" class="nav-item"><span aria-hidden="true">↺</span>Historical testing</button>
+    <button data-page="storage" class="nav-item"><span aria-hidden="true">▤</span>Saved market data</button>
     <button data-page="models" class="nav-item"><span aria-hidden="true">◇</span>Model management</button>
     <button data-page="system" class="nav-item"><span aria-hidden="true">⚙</span>System status</button>
   </nav>
@@ -30,9 +31,10 @@
 <section id="page-history" class="page" hidden></section>
 <section id="page-analytics" class="page" hidden></section>
 <section id="page-replay" class="page" hidden></section>
+<section id="page-storage" class="page" hidden></section>
 <section id="page-models" class="page" hidden></section>
 <section id="page-system" class="page" hidden></section>
-<footer>MarketDesk · Local dashboard · Paper execution only <span>Original core unchanged</span></footer>
+<footer>MarketDesk V2.1 · Local dashboard · Paper execution only <span>Original core unchanged</span></footer>
 </section>
 </main></div>
 <dialog id="dialog"><form method="dialog" id="dialog-form"><div class="modal-head"><div><small class="eyebrow">SAFE LOCAL ACTION</small><h2 id="dialog-title"></h2></div><button value="cancel" class="icon-button" aria-label="Close">×</button></div><div id="dialog-content"></div><div class="modal-actions"><button value="cancel" class="subtle">Cancel</button><button id="confirm" value="default" class="primary">Confirm</button></div></form></dialog>

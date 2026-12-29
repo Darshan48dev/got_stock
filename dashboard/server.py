@@ -62,9 +62,13 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:return self.error('Action failed safely: '+type(e).__name__,500)
 def main():
     p=argparse.ArgumentParser();p.add_argument('--port',type=int,default=8765);p.add_argument('--no-browser',action='store_true');a=p.parse_args()
-    server=ThreadingHTTPServer(('127.0.0.1',a.port),Handler)
+    try:server=ThreadingHTTPServer(('127.0.0.1',a.port),Handler)
+    except OSError as e:
+        print(f"Cannot start MarketDesk on port {a.port}: {e}. Stop the older dashboard or run bash Launch_Dashboard.command --port 8766.",file=sys.stderr,flush=True)
+        raise SystemExit(1)
+
     url=f'http://127.0.0.1:{server.server_port}'
-    print('Angel One dashboard:',url,flush=True)
+    print('MarketDesk V2.1:',url,flush=True)
     if not a.no_browser:threading.Timer(.3,lambda:webbrowser.open(url)).start()
     def stop(sig,frame):
         MANAGER.stop();raise KeyboardInterrupt

@@ -5,6 +5,7 @@ from datetime import datetime, date, time, timedelta
 from engine import IST, COST, TARGET, MIN_TRADES, mark
 from trade import get_sessions, asof_for_next
 from universe import SYMBOLS, ETF_SYMBOLS, INDUSTRIES
+from dashboard.storage import inventory
 
 ROOT=Path(__file__).resolve().parents[1]
 RUNTIME=ROOT/'runtime'
@@ -180,7 +181,7 @@ def make_snapshot(record=True):
             for row in csv.DictReader(f):
                 if row.get('paper_id') in ledger:actions.append(ledger[row['paper_id']])
     except (OSError,KeyError):pass
-    return {'writer_locked':external_bot_running(),'actions':actions,'market':market_status(),'asof':now_ist().isoformat(),'state_time':source_time,'state_exists':bool(state),'portfolios':portfolios,'signal':{'source':source,'date':sig['asof'] if sig else None,'regime':sig['regime'] if sig else None,'coverage':sig.get('coverage') if sig else None,'generated_at':generated,'rows':srows},'quotes':q,'events':(state or {}).get('events',[])[-150:],'flags':{k:(state or {}).get(k) for k in ('month','blocked_month','month_incomplete','last_processed_session')},'model':model_info(),'replay':read_json(UI/'replay_result.json'),'research_signal':bool(sig and sig.get('model_cutoff'))}
+    return {'writer_locked':external_bot_running(),'actions':actions,'market':market_status(),'asof':now_ist().isoformat(),'state_time':source_time,'state_exists':bool(state),'portfolios':portfolios,'signal':{'source':source,'date':sig['asof'] if sig else None,'regime':sig['regime'] if sig else None,'coverage':sig.get('coverage') if sig else None,'generated_at':generated,'rows':srows},'quotes':q,'events':(state or {}).get('events',[])[-150:],'flags':{k:(state or {}).get(k) for k in ('month','blocked_month','month_incomplete','last_processed_session')},'model':model_info(),'storage':inventory(ROOT,UI,RUNTIME),'replay':read_json(UI/'replay_result.json'),'research_signal':bool(sig and sig.get('model_cutoff'))}
 
 def model_info():
     meta=read_json(UI/'training_status.json',{}) or {}
